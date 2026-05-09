@@ -1,0 +1,95 @@
+http:
+  middlewares:
+
+    auth-validator:
+      forwardAuth:
+        address: "http://ms-yapez-auth:8010/api/v1/auth/validate"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - "X-User-Id"
+          - "X-Client-Type"
+          - "X-Tenant"
+        # headers:
+        # customRequestHeaders:
+        #   X-API-Key: "5f4dcc3b5aa765d61d8327deb882cf992b947c0463327666270e51381372b64d"
+        #   X-Tenant-ID: "yapez-tenant"
+        #   X-Request-Source: "apim"
+        #   X-Client-Version: "1.0.0"
+
+    strip-catalog:
+      stripPrefix:
+        prefixes:
+          - /catalog
+
+    strip-sales:
+      stripPrefix:
+        prefixes:
+          - /sales
+
+    strip-customer:
+      stripPrefix:
+        prefixes:
+          - /customer
+
+    strip-auth:
+      stripPrefix:
+        prefixes:
+          - /auth
+
+  routers:
+    catalog-router:
+      rule: "PathPrefix(`/catalog`)"
+      service: catalog-service
+      entryPoints:
+        - web
+      middlewares:
+        - auth-validator
+        - strip-catalog
+
+    sales-router:
+      rule: "PathPrefix(`/sales`)"
+      service: sales-service
+      entryPoints:
+        - web
+      middlewares:
+        - auth-validator
+        - strip-sales
+
+    customer-router:
+      rule: "PathPrefix(`/customer`)"
+      service: customer-service
+      entryPoints:
+        - web
+      middlewares:
+        - auth-validator
+        - strip-customer
+
+    auth-router:
+      rule: "PathPrefix(`/auth`)"
+      service: auth-service
+      entryPoints:
+        - web
+      priority: 100
+      middlewares:
+        - strip-auth
+
+  services:
+    catalog-service:
+      loadBalancer:
+        servers:
+          - url: "http://ms-yapez-catalog:8090"
+
+    sales-service:
+      loadBalancer:
+        servers:
+          - url: "http://ms-yapez-sales:8080"
+
+    customer-service:
+      loadBalancer:
+        servers:
+          - url: "http://ms-yapez-customer:8070"
+
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://ms-yapez-auth:8010"

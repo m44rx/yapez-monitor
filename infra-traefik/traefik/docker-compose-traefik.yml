@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:latest
+    command:
+      - "--api.insecure=true"   # Dashboard HTTP (solo lab)
+      - "--api.dashboard=true"
+      - "--providers.file=true"   # Archivo configuracion
+      - "--providers.file.filename=/etc/traefik/dynamic.yml"
+#      - "--providers.docker=true"
+#      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=DEBUG"  # Para ver validaciones en logs
+      - "--accesslog=true"   # Log de todas las request
+      - "--metrics.prometheus=true"     # Activar metricas Prometheus
+      - "--metrics.prometheus.entrypoint=traefik"   # Entrypoint para metricas
+    ports:
+      - "80:80"           # Proxy
+      - "8050:8080"       # Dashboard Traefik
+    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dynamic.yml/:/etc/traefik/dynamic.yml:ro    # archivo de rutas
+
+    networks:
+      - yapez_network
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`localhost`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Permite accederl al host
+ 
+networks:
+  yapez_network:
+    external: true
+
+
+    

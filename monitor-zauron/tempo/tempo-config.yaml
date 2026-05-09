@@ -1,0 +1,44 @@
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/traces
+    wal:
+      path: /var/tempo/wal
+
+    block:
+      # Configuración de compactación ahora aquí
+      v2_index_downsample_bytes: 1048576
+      v2_encoding: zstd
+    # Configuración del compactor (antiguo compactor.compaction)
+    compaction:
+      compaction_window: 1h
+      max_compaction_objects: 1000000
+      block_retention: 48h
+
+# Configuración del ingester
+ingester:
+  trace_idle_period: 10s
+  max_block_bytes: 1_000_000
+  max_block_duration: 5m
+  complete_block_timeout: 30m
+
+# Query frontend configuration 
+query_frontend:
+  trace_by_id:
+    query_shards: 50
+  search:
+    concurrent_jobs: 1000
+
