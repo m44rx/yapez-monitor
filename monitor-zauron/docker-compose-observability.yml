@@ -36,7 +36,7 @@ services:
   # TEMPO - Trazas
   # ============================================
   tempo:
-    image: grafana/tempo:latest
+    image: grafana/tempo:2.8.2
     container_name: tempo
     volumes:
       - ./tempo/tempo-config.yaml:/conf/tempo-config.yaml:ro
@@ -61,7 +61,6 @@ services:
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-      - GF_INSTALL_PLUGINS=grafana-piechart-panel
       - GF_SERVER_ROOT_URL=http://localhost:3000
     ports:
       - "3000:3000"
@@ -89,5 +88,3 @@ networks:
   yapez_network:
     external: true
     name: yapez_network
-
-

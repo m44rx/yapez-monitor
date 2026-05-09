@@ -22,11 +22,13 @@ storage:
       # Configuración de compactación ahora aquí
       v2_index_downsample_bytes: 1048576
       v2_encoding: zstd
-    # Configuración del compactor (antiguo compactor.compaction)
-    compaction:
-      compaction_window: 1h
-      max_compaction_objects: 1000000
-      block_retention: 48h
+
+# Configuración del compactor
+compactor:
+  compaction:
+    compaction_window: 1h
+    max_compaction_objects: 1000000
+    block_retention: 48h
 
 # Configuración del ingester
 ingester:
@@ -41,4 +43,3 @@ query_frontend:
     query_shards: 50
   search:
     concurrent_jobs: 1000
-
