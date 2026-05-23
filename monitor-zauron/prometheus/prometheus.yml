@@ -13,4 +13,9 @@ scrape_configs:
     static_configs:
       - targets: ['traefik:8080']  # Traefik expone métricas en /metrics por defecto
 
-
+  # Métricas de los microservicios Spring Boot
+  - job_name: 'yapez-microservices'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # Resolución DNS interna de Docker a través de yapez_network
+      - targets: ['ms-yapez-catalog:8080', 'ms-yapez-sales:8080', 'ms-yapez-customer:8080', 'ms-yapez-auth:8080']

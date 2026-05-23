@@ -16,6 +16,7 @@ services:
       - "9090:9090"  # Opcional: para debuggear consultas
     networks:
       - yapez_network
+     # - default     # Con esta configuracion permitimos acceso hacia internet exterior, solo salida
     restart: unless-stopped
 
   # ============================================
@@ -28,6 +29,28 @@ services:
       - ./loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
       - loki_data:/loki
     command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - yapez_network
+    restart: unless-stopped
+
+  # ============================================
+  # ALLOY - Recolección de Telemetría (Logs)
+  # ============================================
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    user: root # Requerido para tener permisos sobre docker.sock
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - /etc/alloy/config.alloy
+    ports:
+      - "12345:12345" # Permite acceder a la UI de Alloy en http://localhost:12345
+    depends_on:
+      - loki
     networks:
       - yapez_network
     restart: unless-stopped
@@ -66,6 +89,7 @@ services:
       - "3000:3000"
     networks:
       - yapez_network
+      - default         # Esta configuracion permite salida hacia internet mas no ingreso
     restart: unless-stopped
 
 # ============================================
